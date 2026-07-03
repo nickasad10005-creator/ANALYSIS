@@ -1,22 +1,22 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: TITAN PRO Social Media Analytics API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: accounts
+    description: Social media account analytics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +24,72 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List all tracked accounts
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccountCard"
+
+  /accounts/{slug}:
+    get:
+      operationId: getAccountAnalytics
+      tags: [accounts]
+      summary: Get full analytics for an account
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Full account analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountAnalytics"
+        "404":
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /accounts/{slug}/refresh:
+    post:
+      operationId: refreshAccountData
+      tags: [accounts]
+      summary: Force refresh scraped data for an account
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Refreshed account analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountAnalytics"
+        "404":
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +100,460 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    AccountCard:
+      type: object
+      properties:
+        slug:
+          type: string
+        username:
+          type: string
+        platform:
+          type: string
+        displayName:
+          type: string
+        followers:
+          type: integer
+        totalPosts:
+          type: integer
+        engagementRate:
+          type: number
+        niche:
+          type: array
+          items:
+            type: string
+        lastUpdated:
+          type: string
+        description:
+          type: string
+      required:
+        - slug
+        - username
+        - platform
+        - displayName
+        - followers
+        - totalPosts
+        - engagementRate
+        - niche
+        - lastUpdated
+        - description
+
+    AccountAnalytics:
+      type: object
+      properties:
+        account:
+          $ref: "#/components/schemas/AccountInfo"
+        profile:
+          $ref: "#/components/schemas/ProfileStats"
+        topByViews:
+          type: array
+          items:
+            $ref: "#/components/schemas/PostItem"
+        topByLikes:
+          type: array
+          items:
+            $ref: "#/components/schemas/PostItem"
+        topByComments:
+          type: array
+          items:
+            $ref: "#/components/schemas/PostItem"
+        performanceDistribution:
+          $ref: "#/components/schemas/PerformanceDistribution"
+        topHashtags:
+          type: array
+          items:
+            $ref: "#/components/schemas/HashtagItem"
+        topMentions:
+          type: array
+          items:
+            $ref: "#/components/schemas/MentionItem"
+        dayPerformance:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayPerformance"
+        monthlyPerformance:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyPerformance"
+        durationAnalysis:
+          type: array
+          items:
+            $ref: "#/components/schemas/DurationBucket"
+        yearlySummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/YearSummary"
+        insights:
+          $ref: "#/components/schemas/Insights"
+        benchmarks:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkItem"
+        growthPotential:
+          type: array
+          items:
+            type: string
+        growthData:
+          type: array
+          items:
+            $ref: "#/components/schemas/GrowthDataPoint"
+        lastUpdated:
+          type: string
+        isFromCache:
+          type: boolean
+      required:
+        - account
+        - profile
+        - topByViews
+        - topByLikes
+        - topByComments
+        - performanceDistribution
+        - topHashtags
+        - topMentions
+        - dayPerformance
+        - monthlyPerformance
+        - durationAnalysis
+        - yearlySummaries
+        - insights
+        - benchmarks
+        - growthPotential
+        - growthData
+        - lastUpdated
+        - isFromCache
+
+    AccountInfo:
+      type: object
+      properties:
+        slug:
+          type: string
+        username:
+          type: string
+        platform:
+          type: string
+        displayName:
+          type: string
+        bio:
+          type: string
+        niche:
+          type: array
+          items:
+            type: string
+        location:
+          type: string
+        verified:
+          type: boolean
+        followers:
+          type: integer
+        following:
+          type: integer
+        mediaBreakdown:
+          type: string
+        period:
+          type: string
+        accountAge:
+          type: string
+        profileUrl:
+          type: string
+      required:
+        - slug
+        - username
+        - platform
+        - displayName
+        - bio
+        - niche
+        - location
+        - verified
+        - followers
+        - following
+
+    ProfileStats:
+      type: object
+      properties:
+        totalPosts:
+          type: integer
+        totalViews:
+          type: integer
+        totalLikes:
+          type: integer
+        totalComments:
+          type: integer
+        avgViews:
+          type: number
+        engagementRate:
+          type: number
+        totalShares:
+          type: integer
+        avgLikes:
+          type: number
+        avgComments:
+          type: number
+        viralCount:
+          type: integer
+        viralPercent:
+          type: number
+      required:
+        - totalPosts
+        - totalViews
+        - totalLikes
+        - totalComments
+        - avgViews
+        - engagementRate
+
+    PostItem:
+      type: object
+      properties:
+        rank:
+          type: integer
+        views:
+          type: integer
+        likes:
+          type: integer
+        comments:
+          type: integer
+        shares:
+          type: integer
+        caption:
+          type: string
+        url:
+          type: string
+        date:
+          type: string
+        er:
+          type: number
+        duration:
+          type: ["integer", "null"]
+        mediaType:
+          type: string
+      required:
+        - rank
+        - views
+        - likes
+        - comments
+        - caption
+        - url
+        - date
+        - er
+
+    PerformanceDistribution:
+      type: object
+      properties:
+        viral:
+          type: integer
+        high:
+          type: integer
+        good:
+          type: integer
+        average:
+          type: integer
+        low:
+          type: integer
+        viralThreshold:
+          type: integer
+        highThreshold:
+          type: integer
+        goodThreshold:
+          type: integer
+        averageThreshold:
+          type: integer
+      required:
+        - viral
+        - high
+        - good
+        - average
+        - low
+
+    HashtagItem:
+      type: object
+      properties:
+        tag:
+          type: string
+        count:
+          type: integer
+        avgViews:
+          type: number
+      required:
+        - tag
+        - count
+        - avgViews
+
+    MentionItem:
+      type: object
+      properties:
+        username:
+          type: string
+        count:
+          type: integer
+      required:
+        - username
+        - count
+
+    DayPerformance:
+      type: object
+      properties:
+        day:
+          type: string
+        avgViews:
+          type: number
+        avgLikes:
+          type: number
+        postCount:
+          type: integer
+        avgComments:
+          type: number
+      required:
+        - day
+        - avgViews
+        - avgLikes
+        - postCount
+        - avgComments
+
+    MonthlyPerformance:
+      type: object
+      properties:
+        month:
+          type: string
+        year:
+          type: integer
+        totalViews:
+          type: integer
+        totalLikes:
+          type: integer
+        postCount:
+          type: integer
+        avgViews:
+          type: number
+        totalComments:
+          type: integer
+        label:
+          type: string
+      required:
+        - month
+        - year
+        - totalViews
+        - totalLikes
+        - postCount
+        - avgViews
+        - totalComments
+        - label
+
+    DurationBucket:
+      type: object
+      properties:
+        range:
+          type: string
+        count:
+          type: integer
+        avgViews:
+          type: number
+        percentage:
+          type: number
+      required:
+        - range
+        - count
+        - avgViews
+        - percentage
+
+    YearSummary:
+      type: object
+      properties:
+        year:
+          type: integer
+        totalPosts:
+          type: integer
+        totalViews:
+          type: integer
+        totalLikes:
+          type: integer
+        totalComments:
+          type: integer
+        avgViews:
+          type: number
+        bestMonth:
+          type: string
+        topPostCaption:
+          type: string
+        topPostViews:
+          type: integer
+      required:
+        - year
+        - totalPosts
+        - totalViews
+        - totalLikes
+        - totalComments
+        - avgViews
+        - bestMonth
+        - topPostCaption
+        - topPostViews
+
+    Insights:
+      type: object
+      properties:
+        strengths:
+          type: array
+          items:
+            type: string
+        weaknesses:
+          type: array
+          items:
+            type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+        marketAnalysis:
+          type: string
+        competitorPosition:
+          type: string
+      required:
+        - strengths
+        - weaknesses
+        - recommendations
+        - marketAnalysis
+        - competitorPosition
+
+    BenchmarkItem:
+      type: object
+      properties:
+        metric:
+          type: string
+        accountValue:
+          type: number
+        industryAverage:
+          type: number
+        topPerformer:
+          type: number
+        unit:
+          type: string
+        status:
+          type: string
+      required:
+        - metric
+        - accountValue
+        - industryAverage
+        - topPerformer
+        - unit
+        - status
+
+    GrowthDataPoint:
+      type: object
+      properties:
+        month:
+          type: string
+        followers:
+          type: integer
+        posts:
+          type: integer
+        totalViews:
+          type: integer
+      required:
+        - month
+        - followers
+        - posts
+        - totalViews

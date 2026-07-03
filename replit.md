@@ -1,10 +1,11 @@
-# [Project name]
+# Titan Pro Analytics
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Social media analytics dashboard tracking TikTok/Instagram accounts of local Lumajang (Indonesia) creators and businesses — shows follower counts, engagement rates, top posts, hashtag/mention breakdowns, and growth trends per account.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080, proxied at `/api`)
+- `pnpm --filter @workspace/titan-pro run dev` — run the frontend (proxied at `/`)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -15,30 +16,35 @@ _Replace the heading above with the project's name, and this line with one sente
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
 - API: Express 5
-- DB: PostgreSQL + Drizzle ORM
+- DB: PostgreSQL + Drizzle ORM (`analytics_cache` table — 1hr TTL cache of account analytics JSON blobs)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
+- Frontend: React + Vite, wouter routing, TanStack Query, shadcn/ui + Tailwind, recharts, framer-motion
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
-
-## Architecture decisions
-
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- `lib/api-spec/openapi.yaml` — API contract (accounts list/detail/refresh + health)
+- `artifacts/api-server/src/data/accounts.ts` — seed dataset: real TikTok/Instagram account + post data for Lumajang creators (ported from the original static site's scraped content)
+- `artifacts/api-server/src/routes/accounts.ts` — account routes with DB cache fallback to seed data
+- `lib/db/src/schema/cache.ts` — `analyticsCache` table
+- `artifacts/titan-pro/src/pages/` — `home.tsx` (account grid) and `account.tsx` (per-account analytics detail)
+- `artifacts/titan-pro/src/index.css` — dark purple/teal theme, Jersey 10 (display) + Space Grotesk/DM Sans/Inter/Space Mono fonts
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Home page: grid of tracked accounts (TikTok/Instagram) with follower count, engagement rate, tags; filterable by platform.
+- Account detail page: full analytics — profile stats, top posts, performance distribution, hashtags/mentions, monthly/day-of-week performance, growth chart, benchmarks, AI-style insights.
+- Data source: seed dataset ported from the original TITAN PRO static site (nickasad10000-sys.github.io) containing real account bios and post-level TikTok/Instagram data; served with a 1-hour DB-backed cache, falling back to seed data.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- User is Indonesian-speaking; product content (labels, categories) is in Indonesian.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Account slugs are platform-specific, e.g. `majangmejeng-tiktok` / `majangmejeng-instagram` (not just the bare handle) — see `accounts.ts` for the full slug list.
+- Live scraping via ScrapeGraphAI/Scrapling against TikTok/Instagram was not implemented (impractical against platform anti-bot measures in this sandbox); the app instead reuses the real, previously-scraped seed data from the original site.
 
 ## Pointers
 

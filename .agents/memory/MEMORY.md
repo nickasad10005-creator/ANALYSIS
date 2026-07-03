@@ -1,0 +1,1 @@
+- [Porting a full existing repo into this workspace's artifact structure](porting-existing-repos.md) — when a source repo already follows the same pnpm-workspace/artifact conventions, direct file copy is faster and safer than rebuilding via design subagent.
