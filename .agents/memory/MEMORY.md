@@ -1,1 +1,2 @@
 - [Porting a full existing repo into this workspace's artifact structure](porting-existing-repos.md) — when a source repo already follows the same pnpm-workspace/artifact conventions, direct file copy is faster and safer than rebuilding via design subagent.
+- [Social media scraping limitations in this sandbox](social-scraping-limitations.md) — TikTok/Instagram block automated fetch/screenshot (403); confirmed twice, don't retry live scraping frameworks.

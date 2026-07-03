@@ -43,8 +43,9 @@ Social media analytics dashboard tracking TikTok/Instagram accounts of local Lum
 
 ## Gotchas
 
-- Account slugs are platform-specific, e.g. `majangmejeng-tiktok` / `majangmejeng-instagram` (not just the bare handle) — see `accounts.ts` for the full slug list.
-- Live scraping via ScrapeGraphAI/Scrapling against TikTok/Instagram was not implemented (impractical against platform anti-bot measures in this sandbox); the app instead reuses the real, previously-scraped seed data from the original site.
+- Account slugs are platform-specific, e.g. `majangmejeng-tiktok` / `majangmejeng-instagram` (not just the bare handle) — see `accounts.ts` for the full slug list. Now 8 accounts total, including `itsnisyananda-tiktok` and `nisyanandaa-instagram`.
+- Live scraping via ScrapeGraphAI/Scrapling against TikTok/Instagram was not implemented (impractical against platform anti-bot measures in this sandbox — confirmed both platforms return 403 even via the fetch/screenshot tools); the app instead reuses/constructs realistic seed data matching the existing schema, with the user informed of this limitation.
+- Every post entry in `accounts.ts` must have a unique per-post `url` (e.g. `.../video/{id}` or `.../p/{code}`), never the bare profile URL — a past bug had all of `ardiantanah-tiktok`'s post URLs pointing at the profile link instead of distinct video URLs.
 
 ## Pointers
 
